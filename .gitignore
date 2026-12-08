@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+MyBrain/
+.claude/
+.coding-gate/
+.scope-coordination/
+*.md
+!README.md
+*.tsbuildinfo
+.env*
+certificates/
+next-env.d.ts
+test-results/

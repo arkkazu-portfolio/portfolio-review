@@ -1,0 +1,47 @@
+name: profile-local
+services:
+  web:
+    image: node:22-alpine
+    container_name: profile-local-web
+    restart: unless-stopped
+    working_dir: /app
+    init: true
+    read_only: true
+    command: ["node", "/opt/profile/dev-server.mjs"]
+    environment:
+      NODE_ENV: development
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_SITE_URL: https://profile.localhost
+      WATCHPACK_POLLING: "1000"
+    volumes:
+      - ./src:/app/src:ro
+      - ./public:/app/public:ro
+      - ./package.json:/opt/profile/config/package.json:ro
+      - ./package-lock.json:/opt/profile/config/package-lock.json:ro
+      - ./tsconfig.json:/opt/profile/config/tsconfig.json:ro
+      - ./next.config.ts:/app/next.config.ts:ro
+      - ./scripts/dev-server.mjs:/opt/profile/dev-server.mjs:ro
+      - dev_node_modules:/app/node_modules
+      - dev_next:/app/.next
+    tmpfs:
+      - /app:uid=1000,gid=1000,mode=0755
+      - /tmp:uid=1000,gid=1000,mode=1777
+    expose:
+      - "3080"
+    networks:
+      dev-proxy:
+        aliases:
+          - profile-local-web
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3080/',r=>{r.resume();process.exit(r.statusCode===200?0:1)}).on('error',()=>process.exit(1))"]
+      interval: 15s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+volumes:
+  dev_node_modules:
+  dev_next:
+networks:
+  dev-proxy:
+    external: true
+    name: dev-proxy

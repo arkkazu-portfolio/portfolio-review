@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+MyBrain/
+test-results/
+certificates/
+public/
+local/
+compose.local.yml
+package-lock.json
+next-env.d.ts

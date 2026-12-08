@@ -1,0 +1,9 @@
+# BEGIN PROFILE canonical local runtime
+https://profile.localhost {
+    tls internal
+    reverse_proxy profile-local-web:3080
+}
+http://profile.localhost {
+    redir https://profile.localhost{uri} 308
+}
+# END PROFILE canonical local runtime
